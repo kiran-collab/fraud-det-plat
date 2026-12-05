@@ -13,3 +13,10 @@ artifacts/
 fraud_pipeline.yaml
 .terraform/
 *.tfstate*
+
+# Slide deck (LaTeX source + build artifacts)
+docs/slides/
+*.egg-info/
+datalake/lake/
+datalake/metastore_db/
+derby.log
