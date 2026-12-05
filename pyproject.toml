@@ -35,7 +35,9 @@ export = [
 ]
 explain = ["shap>=0.44", "lime>=0.2"]
 analytics = ["duckdb>=1.0"]
-streaming = ["kafka-python>=2.0", "feast[redis,aws]>=0.36"]
+# lz4 is not optional: producer.py sets compression_type="lz4", and
+# kafka-python raises at construction if the codec library is absent.
+streaming = ["kafka-python>=2.0", "lz4>=4.3", "feast[redis,aws]>=0.36"]
 genai = [
     "langchain>=0.2",
     "langchain-anthropic>=0.1",

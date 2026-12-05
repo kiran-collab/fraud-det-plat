@@ -116,6 +116,7 @@ class FeatureStreamWriter:
 
     def _kafka_messages(self) -> Iterator[dict[str, Any]]:
         from kafka import KafkaConsumer
+        from kafka.coordinator.assignors.cooperative_sticky import CooperativeStickyAssignor
 
         consumer = KafkaConsumer(
             self.kafka.transactions_topic,
@@ -125,7 +126,10 @@ class FeatureStreamWriter:
             # Manual commit, after the store write - see module docstring.
             enable_auto_commit=False,
             auto_offset_reset="latest",
-            partition_assignment_strategy=["cooperative-sticky"],
+            # The assignor is passed as a class, not the protocol name string:
+            # kafka-python instantiates whatever is in this list, so a string
+            # raises TypeError at consumer construction.
+            partition_assignment_strategy=[CooperativeStickyAssignor],
             max_poll_records=500,
         )
         try:
