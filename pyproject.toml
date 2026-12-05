@@ -67,7 +67,7 @@ filterwarnings = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["src", "tests", "scripts"]
+src = ["src", "tests", "scripts", "datalake"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "W"]
@@ -76,3 +76,8 @@ ignore = ["E501", "B008"]
 [tool.ruff.lint.per-file-ignores]
 "scripts/*" = ["E402"]  # sys.path bootstrap must precede imports
 "tests/*" = ["E402"]
+# Spark jobs run as standalone scripts, not as a package: each prepends its
+# parent to sys.path before importing conf/schema, so imports cannot be sorted
+# above that bootstrap.
+"datalake/*" = ["E402"]
+"datalake/jobs/*" = ["E402"]
