@@ -140,6 +140,16 @@ class SequenceAnomalyModel:
     _hi: float = 1.0
     d_in: int = 0
     feature_weight_: np.ndarray | None = field(default=None, repr=False)
+    # Which columns of ``x`` the network reconstructs. ``None`` means the
+    # platform's own 31-feature contract (``SEQ_TARGET_IDX``). It is settable
+    # so the same architecture can be fitted to a different feature set - the
+    # IEEE-CIS lake has no column called ``log_amount`` at index 3 - without
+    # the module constant becoming a hidden global dependency.
+    target_idx: np.ndarray | None = field(default=None, repr=False)
+
+    @property
+    def _targets(self) -> np.ndarray:
+        return SEQ_TARGET_IDX if self.target_idx is None else np.asarray(self.target_idx)
 
     # -- helpers ---------------------------------------------------------
     def _standardize(self, x: np.ndarray) -> np.ndarray:
@@ -178,7 +188,7 @@ class SequenceAnomalyModel:
             raise ValueError("no rows with sufficient card history to train on")
 
         net = _build_net(
-            self.d_in, len(SEQ_TARGET_IDX), self.seq_len, self.d_model, self.nhead, self.nlayers
+            self.d_in, len(self._targets), self.seq_len, self.d_model, self.nhead, self.nlayers
         )
         opt = torch.optim.AdamW(net.parameters(), lr=self.lr, weight_decay=1e-4)
         sched = torch.optim.lr_scheduler.OneCycleLR(
@@ -195,7 +205,7 @@ class SequenceAnomalyModel:
             for start in range(0, len(order), self.batch_size):
                 rows = order[start : start + self.batch_size]
                 seq = self._gather(x_std, index[rows])
-                target = torch.from_numpy(seq[:, -1, SEQ_TARGET_IDX].copy())
+                target = torch.from_numpy(seq[:, -1, self._targets].copy())
                 seq[:, -1, :] = 0.0  # mask the position being predicted
                 pred = net(torch.from_numpy(seq))
                 loss = loss_fn(pred, target)
@@ -227,7 +237,7 @@ class SequenceAnomalyModel:
             for start in range(0, len(rows), 4096):
                 chunk = rows[start : start + 4096]
                 seq = self._gather(x_std, index[chunk])
-                target = seq[:, -1, SEQ_TARGET_IDX].copy()
+                target = seq[:, -1, self._targets].copy()
                 seq[:, -1, :] = 0.0
                 pred = self.net(torch.from_numpy(seq)).numpy()
                 out[start : start + len(chunk)] = np.mean((pred - target) ** 2, axis=1)
@@ -261,7 +271,7 @@ class SequenceAnomalyModel:
         seq = self._standardize(window).astype(np.float32)[None, :, :]
         if (np.abs(seq[0, :-1]).sum(axis=1) > 0).sum() < 2:
             return 0.5
-        target = seq[:, -1, SEQ_TARGET_IDX].copy()
+        target = seq[:, -1, self._targets].copy()
         seq[:, -1, :] = 0.0
         with torch.no_grad():
             pred = self.net(torch.from_numpy(seq)).numpy()
@@ -286,6 +296,9 @@ class SequenceAnomalyModel:
                     "std": self.std_.tolist(),
                     "lo": self._lo,
                     "hi": self._hi,
+                    "target_idx": None
+                    if self.target_idx is None
+                    else np.asarray(self.target_idx).tolist(),
                 }
             )
         )
@@ -305,8 +318,12 @@ class SequenceAnomalyModel:
         obj.mean_ = np.array(meta["mean"])
         obj.std_ = np.array(meta["std"])
         obj._lo, obj._hi = float(meta["lo"]), float(meta["hi"])
+        # Absent in manifests written before targets were parameterised, which
+        # is exactly the fallback those models need.
+        ti = meta.get("target_idx")
+        obj.target_idx = None if ti is None else np.asarray(ti, dtype=np.int64)
         net = _build_net(
-            obj.d_in, len(SEQ_TARGET_IDX), obj.seq_len, obj.d_model, obj.nhead, obj.nlayers
+            obj.d_in, len(obj._targets), obj.seq_len, obj.d_model, obj.nhead, obj.nlayers
         )
         net.load_state_dict(torch.load(path, map_location="cpu"))
         net.eval()

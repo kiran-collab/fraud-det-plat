@@ -19,6 +19,10 @@ venv: ## Create the virtualenv and install everything
 install-streaming: ## Add Kafka + Feast (needed only for the streaming path)
 	$(PIP) install -e ".[streaming]"
 
+.PHONY: install-tracking
+install-tracking: ## Add MLflow (tracking + model registry)
+	$(PIP) install -e ".[tracking]"
+
 # --- pipeline ------------------------------------------------------------
 .PHONY: train
 train: ## Train the ensemble and register a version (ROWS=250000)
@@ -39,6 +43,14 @@ governance: ## Fairness, drift and performance pack
 .PHONY: analytics
 analytics: ## Build marts, KPIs, threshold economics and BI extracts
 	$(PY) scripts/build_analytics.py
+
+.PHONY: mlflow
+mlflow: ## Backfill every trained version into MLflow and parity-check it
+	$(PY) scripts/mlflow_register.py --verify
+
+.PHONY: mlflow-ui
+mlflow-ui: ## Browse the tracking store and registry on :5000
+	.venv/bin/mlflow ui --backend-store-uri sqlite:///artifacts/mlflow/mlflow.db
 
 .PHONY: table
 table: ## Export a ready-to-train feature table

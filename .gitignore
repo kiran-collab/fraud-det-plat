@@ -20,3 +20,6 @@ docs/slides/
 datalake/lake/
 datalake/metastore_db/
 derby.log
+
+# Private engineering log (issues and post-mortems)
+PROD_ISSUES.md

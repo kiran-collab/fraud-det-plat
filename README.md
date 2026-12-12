@@ -478,8 +478,9 @@ src/fraudplat/
   serving/        FastAPI service, scorer, decision layer
   genai/          RAG assistant, vector store, guardrails, case ingestion
   governance/     bias monitoring, drift detection, hash-chained audit log
-scripts/          train, export, benchmark, governance, demo, index build
+scripts/          train, export, benchmark, governance, demo, index build, MLflow registration
 pipelines/        Kubeflow training + promotion pipeline with gates
+Jenkinsfile       CI/CD: lint, test matrix, model smoke, images, Terraform, k8s rollout
 infra/terraform/  EKS, MSK, ElastiCache, S3, KMS, IRSA
 deploy/k8s/       deployments, HPA/KEDA autoscaling, PDB
 docs/             architecture, model governance, analytics framework
@@ -556,6 +557,42 @@ permanent errors not retried, the shared retry budget cutting a doomed run
 short, bounded fan-out preserving input order, and partial-failure reporting.
 A 60-second per-test timeout is configured so a concurrency regression fails
 CI instead of hanging it.
+
+---
+
+## CI/CD
+
+`Jenkinsfile` is a declarative pipeline. Run `make mlflow-ui` for the tracking
+store; the build itself needs an agent labelled `docker` with a Docker socket
+and `kubectl` on PATH.
+
+| stage | what it proves |
+|---|---|
+| Verify (parallel) | ruff lint + format; `terraform fmt/validate`; the Kubeflow pipeline still compiles |
+| Unit tests (matrix) | pytest with coverage on Python 3.11 and 3.12 |
+| Model pipeline | train → ONNX export → case index → governance → MLflow register → demo → latency, on 40k rows |
+| Build / Publish images | both Dockerfiles build on every branch; pushed only from `main`, and only if the build is not UNSTABLE |
+| Deploy staging → approve → production | `kubectl apply`, `set image` to this build's immutable tag, then `rollout status`; a failed production rollout runs `rollout undo` |
+
+**Jenkins owns the code lifecycle; it does not own the model lifecycle.**
+Retraining, evaluation, the governance gate and promotion belong to
+`pipelines/kubeflow/fraud_pipeline.py`, which enforces
+`MIN_PR_AUC_IMPROVEMENT` and `governance_report.py --strict` before it moves the
+registry's `current` symlink. Two systems able to promote a model is two
+systems able to promote a bad one, so Jenkins stops at *compiling* that pipeline
+and proving the train → export → serve path still works.
+
+That is also why the model stage is a smoke test rather than a training run. It
+exists to catch the class of break unit tests miss — an ONNX converter upgrade
+that silently changes an opset requirement, a feature-contract drift between
+trainer and server. Its governance step runs non-strict deliberately: a 40k-row
+sample legitimately trips drift and fairness thresholds tuned for production
+volume, so the assertion is that the checks *execute*, not that they pass.
+
+No secret, registry account or cluster endpoint is committed. The pipeline
+references three Jenkins credential IDs — `fraudplat-registry`,
+`fraudplat-kubeconfig-stg`, `fraudplat-kubeconfig-prd` — and takes the registry
+prefix as a build parameter.
 
 ---
 
