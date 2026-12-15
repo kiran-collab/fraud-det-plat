@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from fraudplat.config import SETTINGS, KafkaConfig
-from fraudplat.features.store.online import OnlineFeatureStore
+from fraudplat.features.feature_store.online import OnlineFeatureStore
 from fraudplat.features.transforms import FeatureEngine, MerchantProfile
 
 log = logging.getLogger(__name__)

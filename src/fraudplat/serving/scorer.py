@@ -39,7 +39,7 @@ from typing import Any
 import numpy as np
 
 from fraudplat.config import SETTINGS
-from fraudplat.features.store.online import OnlineFeatureStore
+from fraudplat.features.feature_store.online import OnlineFeatureStore
 from fraudplat.features.transforms import FEATURE_NAMES, FeatureEngine
 from fraudplat.governance.audit import AuditLog
 from fraudplat.models_impl_code.registry import ModelBundle, ModelRegistry
