@@ -351,7 +351,7 @@ construction. Adding them linearly puts a floor under every legitimate
 transaction any detector finds mildly odd. Measured: precision at the decline
 threshold went from **1.00 → 0.00**.
 
-[`models/ensemble.py`](src/fraudplat/models/ensemble.py) blends in log-odds
+[`models/ensemble.py`](src/fraudplat/models_impl_code/ensemble.py) blends in log-odds
 instead. The unsupervised scores act as *bounded evidence adjustments* around
 their own median: a transaction unremarkable to both detectors keeps the
 supervised model's calibrated probability exactly, while a genuinely strange
@@ -469,15 +469,15 @@ have taken an action, because the assistant is advisory and has no write path.
 
 ```
 src/fraudplat/
-  analytics/      metric layer, DuckDB marts, data-quality gates, threshold economics, BI extracts
-  data/           transaction schema + synthetic generator with realistic attack patterns
-  features/       the shared feature engine; Feast definitions; Kafka producer/consumer
-  models/         LightGBM, Isolation Forest, PyTorch transformer, ensemble, registry
-  explain/        SHAP (production path) and LIME (analyst second opinion)
-  inference/      ONNX export, int8 quantization, runtime session management
-  serving/        FastAPI service, scorer, decision layer
-  genai/          RAG assistant, vector store, guardrails, case ingestion
-  governance/     bias monitoring, drift detection, hash-chained audit log
+  analytics/         metric layer, DuckDB marts, data-quality gates, threshold economics, BI extracts
+  data/              transaction schema + synthetic generator with realistic attack patterns
+  features/          the shared feature engine; Feast definitions; Kafka producer/consumer
+  models_impl_code/  LightGBM, Isolation Forest, PyTorch transformer, ensemble, registry
+  explain/           SHAP (production path) and LIME (analyst second opinion)
+  inference/         ONNX export, int8 quantization, runtime session management
+  serving/           FastAPI service, scorer, decision layer
+  genai/             RAG assistant, vector store, guardrails, case ingestion
+  governance/        bias monitoring, drift detection, hash-chained audit log
 scripts/          train, export, benchmark, governance, demo, index build, MLflow registration
 pipelines/        Kubeflow training + promotion pipeline with gates
 Jenkinsfile       CI/CD: lint, test matrix, model smoke, images, Terraform, k8s rollout

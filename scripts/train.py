@@ -35,11 +35,11 @@ from fraudplat.features.transforms import (  # noqa: E402
     MerchantProfile,
     compute_batch,
 )
-from fraudplat.models.ensemble import EnsembleScorer  # noqa: E402
-from fraudplat.models.iforest import IsolationForestScorer  # noqa: E402
-from fraudplat.models.lgbm import SupervisedModel  # noqa: E402
-from fraudplat.models.registry import ModelBundle, ModelRegistry  # noqa: E402
-from fraudplat.models.transformer import SequenceAnomalyModel  # noqa: E402
+from fraudplat.models_impl_code.ensemble import EnsembleScorer  # noqa: E402
+from fraudplat.models_impl_code.iforest import IsolationForestScorer  # noqa: E402
+from fraudplat.models_impl_code.lgbm import SupervisedModel  # noqa: E402
+from fraudplat.models_impl_code.registry import ModelBundle, ModelRegistry  # noqa: E402
+from fraudplat.models_impl_code.transformer import SequenceAnomalyModel  # noqa: E402
 
 
 def log(msg: str) -> None:

@@ -47,9 +47,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 import conf  # noqa: E402
-from fraudplat.models.ensemble import EnsembleScorer  # noqa: E402
-from fraudplat.models.iforest import IsolationForestScorer  # noqa: E402
-from fraudplat.models.transformer import SequenceAnomalyModel  # noqa: E402
+from fraudplat.models_impl_code.ensemble import EnsembleScorer  # noqa: E402
+from fraudplat.models_impl_code.iforest import IsolationForestScorer  # noqa: E402
+from fraudplat.models_impl_code.transformer import SequenceAnomalyModel  # noqa: E402
 
 DROP = {conf.PK, conf.TARGET, "uid", "txn_date"}
 
@@ -241,7 +241,7 @@ def main() -> None:
         },
         "metrics": metrics,
         "note": (
-            "NOT loadable by fraudplat.models.registry: the feature contract is the "
+            "NOT loadable by fraudplat.models_impl_code.registry: the feature contract is the "
             "IEEE-CIS lake schema, not FEATURE_NAMES. Kept separate deliberately."
         ),
     }

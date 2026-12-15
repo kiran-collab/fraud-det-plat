@@ -15,11 +15,11 @@ import pytest
 
 from fraudplat.data.generator import time_split
 from fraudplat.features.transforms import FeatureEngine, MerchantProfile, compute_batch
-from fraudplat.models.ensemble import EnsembleScorer
-from fraudplat.models.iforest import IsolationForestScorer
-from fraudplat.models.lgbm import SupervisedModel
-from fraudplat.models.registry import ModelBundle, ModelRegistry
-from fraudplat.models.transformer import SequenceAnomalyModel
+from fraudplat.models_impl_code.ensemble import EnsembleScorer
+from fraudplat.models_impl_code.iforest import IsolationForestScorer
+from fraudplat.models_impl_code.lgbm import SupervisedModel
+from fraudplat.models_impl_code.registry import ModelBundle, ModelRegistry
+from fraudplat.models_impl_code.transformer import SequenceAnomalyModel
 
 
 @pytest.fixture(scope="session")

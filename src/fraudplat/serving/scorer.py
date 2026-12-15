@@ -42,7 +42,7 @@ from fraudplat.config import SETTINGS
 from fraudplat.features.store.online import OnlineFeatureStore
 from fraudplat.features.transforms import FEATURE_NAMES, FeatureEngine
 from fraudplat.governance.audit import AuditLog
-from fraudplat.models.registry import ModelBundle, ModelRegistry
+from fraudplat.models_impl_code.registry import ModelBundle, ModelRegistry
 from fraudplat.serving.decisioning import Action, decide, top_reasons
 
 log = logging.getLogger(__name__)

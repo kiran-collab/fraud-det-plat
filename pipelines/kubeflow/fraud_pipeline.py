@@ -146,7 +146,7 @@ def export_and_quantize(model_dir: dsl.Input[dsl.Model]) -> None:
 def promote(model_dir: dsl.Input[dsl.Model], version: str) -> None:
     """Repoint ``current``. Atomic, and reversible by rerunning with an older
     version - which is the documented rollback procedure."""
-    from fraudplat.models.registry import ModelRegistry
+    from fraudplat.models_impl_code.registry import ModelRegistry
 
     ModelRegistry(model_dir.path).promote(version)
 

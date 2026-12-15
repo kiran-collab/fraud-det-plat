@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from fraudplat.analytics import exports, marts, quality, thresholds  # noqa: E402
 from fraudplat.analytics.metrics import DEFAULT_COSTS, CostModel  # noqa: E402
 from fraudplat.config import SETTINGS  # noqa: E402
-from fraudplat.models.registry import ModelRegistry  # noqa: E402
+from fraudplat.models_impl_code.registry import ModelRegistry  # noqa: E402
 
 
 def main() -> int:

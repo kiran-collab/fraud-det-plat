@@ -22,10 +22,10 @@ from typing import Any
 
 from fraudplat.config import SETTINGS
 from fraudplat.features.transforms import FEATURE_NAMES, MerchantProfile
-from fraudplat.models.ensemble import EnsembleScorer
-from fraudplat.models.iforest import IsolationForestScorer
-from fraudplat.models.lgbm import SupervisedModel
-from fraudplat.models.transformer import SequenceAnomalyModel
+from fraudplat.models_impl_code.ensemble import EnsembleScorer
+from fraudplat.models_impl_code.iforest import IsolationForestScorer
+from fraudplat.models_impl_code.lgbm import SupervisedModel
+from fraudplat.models_impl_code.transformer import SequenceAnomalyModel
 
 
 def _git_sha() -> str:

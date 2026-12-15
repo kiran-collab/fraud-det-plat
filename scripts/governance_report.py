@@ -33,7 +33,7 @@ from fraudplat.evaluation import evaluate, format_report  # noqa: E402
 from fraudplat.features.transforms import FEATURE_NAMES, FeatureEngine, compute_batch  # noqa: E402
 from fraudplat.governance.bias_monitor import evaluate_bias, format_bias_report  # noqa: E402
 from fraudplat.governance.drift import detect_drift, format_drift_report  # noqa: E402
-from fraudplat.models.registry import ModelRegistry  # noqa: E402
+from fraudplat.models_impl_code.registry import ModelRegistry  # noqa: E402
 
 
 def main() -> int:

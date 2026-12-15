@@ -22,7 +22,7 @@ from fraudplat.config import SETTINGS  # noqa: E402
 from fraudplat.features.transforms import FeatureEngine, compute_batch  # noqa: E402
 from fraudplat.genai.ingest import build_documents, ingest  # noqa: E402
 from fraudplat.genai.vectorstore import build_index  # noqa: E402
-from fraudplat.models.registry import ModelRegistry  # noqa: E402
+from fraudplat.models_impl_code.registry import ModelRegistry  # noqa: E402
 
 
 def main() -> int:

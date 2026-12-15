@@ -1,6 +1,6 @@
 """Backfill every trained model version into MLflow tracking + the Model Registry.
 
-The project's own registry (``fraudplat.models.registry``) stays the source of
+The project's own registry (``fraudplat.models_impl_code.registry``) stays the source of
 truth for *serving*: it is a directory of immutable versions plus a ``current``
 symlink, which is what the FastAPI scorer loads and what the governance pack is
 generated from. MLflow is added alongside it for the two things a filesystem
@@ -142,7 +142,7 @@ class ForestScorer(mlflow.pyfunc.PythonModel):
     """(n, d) features -> (n,) anomaly score in [0, 1], percentile-calibrated."""
 
     def load_context(self, context):
-        from fraudplat.models.iforest import IsolationForestScorer
+        from fraudplat.models_impl_code.iforest import IsolationForestScorer
 
         self._m = IsolationForestScorer.load(Path(context.artifacts["bundle"]) / "iforest.joblib")
 
@@ -154,7 +154,7 @@ class SequenceScorer(mlflow.pyfunc.PythonModel):
     """(n, seq_len, d_in) windows -> (n,) reconstruction-error score in [0, 1]."""
 
     def load_context(self, context):
-        from fraudplat.models.transformer import SequenceAnomalyModel
+        from fraudplat.models_impl_code.transformer import SequenceAnomalyModel
 
         self._m = SequenceAnomalyModel.load(Path(context.artifacts["bundle"]) / "sequence.pt")
 
@@ -169,7 +169,7 @@ class EnsembleBlend(mlflow.pyfunc.PythonModel):
     """The three component scores -> one calibrated risk score, blended in logit space."""
 
     def load_context(self, context):
-        from fraudplat.models.ensemble import EnsembleScorer
+        from fraudplat.models_impl_code.ensemble import EnsembleScorer
 
         self._m = EnsembleScorer.load(Path(context.artifacts["bundle"]) / "calibrator.joblib")
 
@@ -499,10 +499,10 @@ def log_bundle(bundle: Bundle, client: MlflowClient, champion: str | None) -> di
     # ---- aliases + descriptions ------------------------------------------
     alias = "champion" if (champion and version == champion) else "candidate"
     note = f"{bundle.dataset} / {version}. Feature contract: {bundle.contract}. " + (
-        "Serving-eligible: loadable by fraudplat.models.registry."
+        "Serving-eligible: loadable by fraudplat.models_impl_code.registry."
         if bundle.serving_eligible
         else "NOT serving-eligible: the feature contract is the IEEE-CIS lake "
-        "schema, so fraudplat.models.registry refuses to load it."
+        "schema, so fraudplat.models_impl_code.registry refuses to load it."
     )
     for name, mv in registered.items():
         client.set_registered_model_alias(name, alias, mv)
@@ -538,9 +538,9 @@ def verify(client: MlflowClient, bundles: list[Bundle]) -> int:
     """
     import lightgbm as lgb
 
-    from fraudplat.models.ensemble import EnsembleScorer
-    from fraudplat.models.iforest import IsolationForestScorer
-    from fraudplat.models.transformer import SequenceAnomalyModel
+    from fraudplat.models_impl_code.ensemble import EnsembleScorer
+    from fraudplat.models_impl_code.iforest import IsolationForestScorer
+    from fraudplat.models_impl_code.transformer import SequenceAnomalyModel
 
     bad = 0
     for b in bundles:

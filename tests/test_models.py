@@ -9,9 +9,9 @@ from __future__ import annotations
 import numpy as np
 
 from fraudplat.config import EnsembleConfig
-from fraudplat.models.ensemble import MAX_LOGIT_ADJUSTMENT, EnsembleScorer
-from fraudplat.models.iforest import IsolationForestScorer
-from fraudplat.models.transformer import SEQ_TARGET_IDX, build_sequence_index
+from fraudplat.models_impl_code.ensemble import MAX_LOGIT_ADJUSTMENT, EnsembleScorer
+from fraudplat.models_impl_code.iforest import IsolationForestScorer
+from fraudplat.models_impl_code.transformer import SEQ_TARGET_IDX, build_sequence_index
 
 
 # --- ensemble ------------------------------------------------------------

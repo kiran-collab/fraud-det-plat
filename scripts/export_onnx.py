@@ -22,7 +22,7 @@ from fraudplat.inference.onnx_export import (  # noqa: E402
     export_supervised,
     quantize,
 )
-from fraudplat.models.registry import ModelRegistry  # noqa: E402
+from fraudplat.models_impl_code.registry import ModelRegistry  # noqa: E402
 
 # Above this, the exported graph is not numerically equivalent to the model it
 # came from and must not be promoted - a silent score shift is far worse than a

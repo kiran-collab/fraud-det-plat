@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from fraudplat.features.store.online import OnlineFeatureStore  # noqa: E402
 from fraudplat.features.streaming.consumer import FeatureStreamWriter  # noqa: E402
-from fraudplat.models.registry import ModelRegistry  # noqa: E402
+from fraudplat.models_impl_code.registry import ModelRegistry  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
